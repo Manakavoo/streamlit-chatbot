@@ -1,11 +1,15 @@
+import utils.session
 import streamlit as st
 import requests
 import json
 import os
 from dotenv import load_dotenv
-load_dotenv()
 
-API_URL = os.getenv("API_URL")
+
+
+if "api_url" not in st.session_state:
+    load_dotenv()
+    st.session_state.api_url = os.getenv("API_URL")
 
 # Configure the page
 st.set_page_config(
@@ -69,7 +73,7 @@ SAMPLE_RESPONSES = {
 def api_connect():
     try:
         # response = requests.get("http://127.0.0.1:8000/", timeout=2)
-        response = requests.get(API_URL, timeout=2)
+        response = requests.get(st.session_state.api_url, timeout=2)
         return response.status_code == 200
     except requests.exceptions.RequestException:
         return False
@@ -80,7 +84,7 @@ def process_message(message):
     """
     try:
         # api_url = "http://127.0.0.1:8000/chat"
-        api_url=API_URL+"chat"
+        api_url=st.session_state.api_url+"chat"
         headers = {
             "Content-Type": "application/json"
         }
@@ -125,6 +129,7 @@ if "messages" not in st.session_state:
         "delivery_personnel": [],
         "admin": []
     }
+
 
 if "user_role" not in st.session_state:
     st.session_state.user_role = "hospital_staff"
